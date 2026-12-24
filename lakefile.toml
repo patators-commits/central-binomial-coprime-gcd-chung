@@ -1,6 +1,6 @@
-name = "IntegralBoxUniqueness"
+name = "CentralBinomialGcd"
 version = "0.1.0"
-defaultTargets = ["IntegralBoxUniqueness", "Challenge", "Solution"]
+defaultTargets = ["CentralBinomialGcd", "Challenge", "Solution"]
 
 [[require]]
 name = "mathlib"
@@ -8,7 +8,7 @@ git = "https://github.com/leanprover-community/mathlib4.git"
 rev = "v4.37.1"
 
 [[lean_lib]]
-name = "IntegralBoxUniqueness"
+name = "CentralBinomialGcd"
 
 [[lean_lib]]
 name = "Challenge"
