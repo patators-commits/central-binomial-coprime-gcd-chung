@@ -2,10 +2,11 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "IntegralBoxUniqueness.minimum_surface_box_unique_two",
-    "IntegralBoxUniqueness.three_dimensional_explicit_counterexample",
-    "IntegralBoxUniqueness.minimum_surface_box_not_unique",
-    "IntegralBoxUniqueness.nonunique_every_dimension"
+    "CentralBinomialGcd.lower_not_prime_pow",
+    "CentralBinomialGcd.gcdCoprimeBand_odd_false",
+    "CentralBinomialGcd.explicit_odd_counterexample_4782975",
+    "CentralBinomialGcd.two_pow_add_two_soule_and_lower",
+    "CentralBinomialGcd.largest_prime_power_gt_soule_iff_endpoints"
   ],
   "definition_names": [],
   "permitted_axioms": [
