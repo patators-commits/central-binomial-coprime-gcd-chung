@@ -1,86 +1,94 @@
 module
 
-public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.GCDMonoid.Finset
+public import Mathlib.Algebra.IsPrimePow
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Nat.PrimeFin
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Order.Lattice.Nat
 
 @[expose] public section
 
 /-!
-# Dimensional Classification and Higher-Dimensional Non-Uniqueness of Minimum-Surface Integral Boxes
+# Central Binomial Coprime-Band GCDs: Universal Lower Bound, Refutation of Chung's Odd-Row Conjecture, and Structural Reductions
 
-Standalone human-auditable statement surface resolving the open uniqueness question of
-J. Rotgé and G. Tenenbaum (*On integral boxes of minimal surface*, `arXiv:2602.02349`,
-February 2026, Introduction, following equation (1.1)), using the exact definitions of
-`FormalConjectures/Arxiv/2602.02349/IntegralBoxUniqueness.lean`:
+Standalone human-auditable statement surface studying the central coprime-band greatest common
+divisor `gcdCoprimeBand n` of C.-L. Chung (*On the greatest common divisor of central binomial
+coefficients with coprime lower and upper indices*, `arXiv:2612.11603`, December 2026), using
+the exact definitions of `FormalConjectures/Arxiv/2612.11603/CentralBinomialGcd.lean`:
 
-1. `minimum_surface_box_unique_two`: in dimension `k = 2`, every positive volume `n ≥ 1` admits a
-   unique sorted minimum-surface integral box.
-2. `three_dimensional_explicit_counterexample`: in dimension `k = 3`, at the 9-prime product
-   `witnessVolume`, there exist two distinct sorted integral boxes `U ≠ V` achieving the exact
-   minimum half-surface area `witnessMinHalfSurface`, and every minimizer equals `U` or `V`.
-3. `minimum_surface_box_not_unique`: refutes universal uniqueness across `n ≥ 1` and `k ≥ 2`.
-4. `nonunique_every_dimension`: for every dimension `k ≥ 3`, there exists a positive integer volume
-   `n ≥ 1` for which the sorted minimum-surface integral box of dimension `k` is not unique.
+1. `lower_not_prime_pow`: for every non-prime-power `n ≥ 2`, `n * distinguishedPrime n` divides
+   `gcdCoprimeBand n`.
+2. `gcdCoprimeBand_odd_false`: refutes Chung's Conjecture 5.2 (`gcdCoprimeBand_odd`).
+3. `explicit_odd_counterexample_4782975`: certifies the counterexample `n = 3^14 + 6 = 4782975`,
+   where `soule 4782975 = 4`, `distinguishedPrime 4782975 = 4782971`, and `9` divides
+   `gcdCoprimeBand 4782975` while `9` does not divide `4782975 * distinguishedPrime 4782975`.
+4. `two_pow_add_two_soule_and_lower`: for all `r > 0` with `r % 6 = 0` (Chung's Conjecture 5.3
+   family), proves `soule (2 ^ r + 2) = 2` and `2 ^ (r + 2) + 8 ∣ gcdCoprimeBand (2 ^ r + 2)`.
+5. `largest_prime_power_gt_soule_iff_endpoints`: reduces Chung's Conjecture 5.1
+   (`largest_prime_power_gt_soule`) across all `n ≥ 2` to right-endpoint integers `m ≥ 2`
+   immediately preceding prime powers (`IsPrimePow (m + 1)`).
 -/
 
-namespace IntegralBoxUniqueness
+namespace CentralBinomialGcd
 
-/-- A finite domain containing every positive integer edge tuple of volume `n`. -/
-abbrev SideTuple (n k : ℕ) := Fin k → Fin (n + 1)
+/-- The largest prime power not exceeding `n`. -/
+noncomputable def largestPrimePower (n : ℕ) : ℕ :=
+  sSup {m | m ≤ n ∧ IsPrimePow m}
 
-/-- Half the surface area of an integral box: the sum of the products of all but one edge. -/
-def halfSurfaceArea {n k : ℕ} (d : SideTuple n k) : ℕ :=
-  ∑ i : Fin k, ∏ j ∈ Finset.univ.erase i, (d j : ℕ)
+/-- The prime `p` with `p^e` the largest prime power not exceeding `n`. -/
+noncomputable def distinguishedPrime (n : ℕ) : ℕ :=
+  (largestPrimePower n).minFac
 
-/-- Admissible edge tuples have positive entries, nondecreasing order (`Monotone`), and product `n`. -/
-def IsAdmissible {n k : ℕ} (d : SideTuple n k) : Prop :=
-  (∀ i, 0 < (d i : ℕ)) ∧ Monotone d ∧ (∏ i, (d i : ℕ)) = n
+/-- Soulé's threshold `b(n) = n - p^e`, where `p^e` is the largest prime power not exceeding `n`. -/
+noncomputable def soule (n : ℕ) : ℕ :=
+  n - largestPrimePower n
 
-/-- An admissible tuple minimizes half the surface area among all admissible tuples of volume `n`. -/
-def IsMinimizer {n k : ℕ} (d : SideTuple n k) : Prop :=
-  IsAdmissible d ∧
-    ∀ e : SideTuple n k, IsAdmissible e → halfSurfaceArea d ≤ halfSurfaceArea e
+/-- The gcd of the binomial coefficients `C(n, k)` with `b(n) < k < n - b(n)` and `gcd(n, k) = 1`. -/
+noncomputable def gcdCoprimeBand (n : ℕ) : ℕ :=
+  ((Finset.Ioo (soule n) (n - soule n)).filter (Nat.Coprime n)).gcd (n.choose ·)
 
-/-- Explicit 9-prime three-dimensional counterexample volume
-`N = 4027 * 6397 * 8101 * 93861839 * 154582871 * 197475821 * 1829498161 * 2905031119 * 3678506239`. -/
-def witnessVolume : ℕ :=
-  11690019394840846825300779926512055862171664484282937731685187031
-
-/-- Exact minimum half-surface area `H` over all admissible 3-tuples of volume `witnessVolume`. -/
-def witnessMinHalfSurface : ℕ :=
-  15455429592062221110864430748931038206158711
-
-/-- **Dimension-Two Uniqueness** (Rotgé–Tenenbaum `k = 2` baseline): for every positive integer
-volume `n ≥ 1`, there exists a unique sorted pair of positive edge lengths minimizing half the
-surface area. -/
-theorem minimum_surface_box_unique_two :
-    ∀ n : ℕ, 1 ≤ n → ∃! d : SideTuple n 2, IsMinimizer d := by
+/-- **Universal Non-Prime-Power Lower Divisibility**: for every integer `n ≥ 2` that is not a prime
+power, `n * distinguishedPrime n` divides `gcdCoprimeBand n`. -/
+theorem lower_not_prime_pow :
+    ∀ n : ℕ, 2 ≤ n → ¬ IsPrimePow n → n * distinguishedPrime n ∣ gcdCoprimeBand n := by
   sorry
 
-/-- **Explicit Three-Dimensional Counterexample and Complete Minimizer Classification**: at the
-9-prime product `witnessVolume ≥ 1`, there exist two distinct sorted boxes `U ≠ V` in
-`SideTuple witnessVolume 3` with half-surface area `witnessMinHalfSurface`, and a 3-tuple is a
-global minimizer if and only if it equals `U` or `V`. -/
-theorem three_dimensional_explicit_counterexample :
-    1 ≤ witnessVolume ∧
-    ∃ U V : SideTuple witnessVolume 3,
-      U ≠ V ∧
-      halfSurfaceArea U = witnessMinHalfSurface ∧
-      halfSurfaceArea V = witnessMinHalfSurface ∧
-      ∀ d : SideTuple witnessVolume 3, IsMinimizer d ↔ d = U ∨ d = V := by
+/-- **Refutation of Chung's Conjecture 5.2 (`gcdCoprimeBand_odd`)**: it is false that every odd
+non-prime-power `n > 2` satisfies `gcdCoprimeBand n = n * distinguishedPrime n`. -/
+theorem gcdCoprimeBand_odd_false :
+    ¬ (∀ n : ℕ, 2 < n → Odd n → ¬ IsPrimePow n →
+      gcdCoprimeBand n = n * distinguishedPrime n) := by
   sorry
 
-/-- **Refutation of the Rotgé–Tenenbaum Uniqueness Question**: it is false that every positive
-volume `n ≥ 1` and every dimension `k ≥ 2` admit a unique sorted minimum-surface integral box. -/
-theorem minimum_surface_box_not_unique :
-    ¬ (∀ n : ℕ, 1 ≤ n → ∀ k : ℕ, 2 ≤ k → ∃! d : SideTuple n k, IsMinimizer d) := by
+/-- **Explicit Certified Odd Counterexample (`n = 3^14 + 6 = 4782975`)**: `4782975` is odd and not
+a prime power, has Soulé threshold `4` and distinguished prime `4782971`, and satisfies
+`9 ∣ gcdCoprimeBand 4782975` whereas `¬ 9 ∣ 4782975 * distinguishedPrime 4782975`. -/
+theorem explicit_odd_counterexample_4782975 :
+    Odd 4782975 ∧
+    ¬ IsPrimePow 4782975 ∧
+    soule 4782975 = 4 ∧
+    distinguishedPrime 4782975 = 4782971 ∧
+    9 ∣ gcdCoprimeBand 4782975 ∧
+    ¬ 9 ∣ 4782975 * distinguishedPrime 4782975 := by
   sorry
 
-/-- **Non-Uniqueness in Every Dimension `k ≥ 3`**: for every dimension `k ≥ 3`, there exists a
-positive volume `n ≥ 1` admitting at least two distinct sorted minimum-surface integral boxes
-(hence failing `∃! d : SideTuple n k, IsMinimizer d`). -/
-theorem nonunique_every_dimension :
-    ∀ k : ℕ, 3 ≤ k → ∃ n : ℕ, 1 ≤ n ∧ ¬ (∃! d : SideTuple n k, IsMinimizer d) := by
+/-- **Soulé Threshold and Lower Divisibility for Chung's `2^r + 2` Family**: for every `r > 0`
+divisible by `6`, `soule (2 ^ r + 2) = 2` and `2 ^ (r + 2) + 8` divides
+`gcdCoprimeBand (2 ^ r + 2)`. -/
+theorem two_pow_add_two_soule_and_lower :
+    ∀ r : ℕ, 0 < r → r % 6 = 0 →
+      soule (2 ^ r + 2) = 2 ∧ 2 ^ (r + 2) + 8 ∣ gcdCoprimeBand (2 ^ r + 2) := by
   sorry
 
-end IntegralBoxUniqueness
+/-- **Prime-Power Right-Endpoint Equivalence for Chung's Conjecture 5.1**: the prime-power
+dominance inequality `soule n < q ^ s` holds for all `n ≥ 2` if and only if it holds at integers
+`m ≥ 2` such that `m + 1` is a prime power. -/
+theorem largest_prime_power_gt_soule_iff_endpoints :
+    (∀ n : ℕ, 2 ≤ n → ∀ q s : ℕ, q.Prime → 1 ≤ s →
+      q ^ s ≤ n → n < q ^ (s + 1) → q ≠ distinguishedPrime n → soule n < q ^ s) ↔
+    (∀ m : ℕ, 2 ≤ m → IsPrimePow (m + 1) → ∀ q s : ℕ, q.Prime → 1 ≤ s →
+      q ^ s ≤ m → m < q ^ (s + 1) → q ≠ distinguishedPrime m → soule m < q ^ s) := by
+  sorry
+
+end CentralBinomialGcd
