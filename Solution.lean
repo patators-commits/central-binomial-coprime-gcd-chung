@@ -1,37 +1,45 @@
 module
 
-public import IntegralBoxUniqueness
+public import CentralBinomialGcd
 
 @[expose] public section
 
 /-!
 # Proved Solution Surface
 
-Exports the complete machine-checked proofs for every theorem declared in `Challenge.lean`,
-using only standard Lean axioms (`propext`, `Quot.sound`, `Classical.choice`).
+Exports complete machine-checked proofs for every theorem declared in `Challenge.lean`.
 -/
 
-namespace IntegralBoxUniqueness
+namespace CentralBinomialGcd
 
-theorem minimum_surface_box_unique_two :
-    ∀ n : ℕ, 1 ≤ n → ∃! d : SideTuple n 2, IsMinimizer d :=
-  minimum_surface_box_unique_two_proof
+theorem lower_not_prime_pow :
+    ∀ n : ℕ, 2 ≤ n → ¬ IsPrimePow n → n * distinguishedPrime n ∣ gcdCoprimeBand n :=
+  lower_not_prime_pow_proof
 
-theorem three_dimensional_explicit_counterexample :
-    1 ≤ witnessVolume ∧
-    ∃ U V : SideTuple witnessVolume 3,
-      U ≠ V ∧
-      halfSurfaceArea U = witnessMinHalfSurface ∧
-      halfSurfaceArea V = witnessMinHalfSurface ∧
-      ∀ d : SideTuple witnessVolume 3, IsMinimizer d ↔ d = U ∨ d = V :=
-  three_dimensional_explicit_counterexample_proof
+theorem gcdCoprimeBand_odd_false :
+    ¬ (∀ n : ℕ, 2 < n → Odd n → ¬ IsPrimePow n →
+      gcdCoprimeBand n = n * distinguishedPrime n) :=
+  not_gcdCoprimeBand_odd
 
-theorem minimum_surface_box_not_unique :
-    ¬ (∀ n : ℕ, 1 ≤ n → ∀ k : ℕ, 2 ≤ k → ∃! d : SideTuple n k, IsMinimizer d) :=
-  minimum_surface_box_not_unique_proof
+theorem explicit_odd_counterexample_4782975 :
+    Odd 4782975 ∧
+    ¬ IsPrimePow 4782975 ∧
+    soule 4782975 = 4 ∧
+    distinguishedPrime 4782975 = 4782971 ∧
+    9 ∣ gcdCoprimeBand 4782975 ∧
+    ¬ 9 ∣ 4782975 * distinguishedPrime 4782975 :=
+  explicit_odd_counterexample_4782975_proof
 
-theorem nonunique_every_dimension :
-    ∀ k : ℕ, 3 ≤ k → ∃ n : ℕ, 1 ≤ n ∧ ¬ (∃! d : SideTuple n k, IsMinimizer d) :=
-  nonunique_every_dimension_proof
+theorem two_pow_add_two_soule_and_lower :
+    ∀ r : ℕ, 0 < r → r % 6 = 0 →
+      soule (2 ^ r + 2) = 2 ∧ 2 ^ (r + 2) + 8 ∣ gcdCoprimeBand (2 ^ r + 2) :=
+  two_pow_add_two_soule_and_lower_proof
 
-end IntegralBoxUniqueness
+theorem largest_prime_power_gt_soule_iff_endpoints :
+    (∀ n : ℕ, 2 ≤ n → ∀ q s : ℕ, q.Prime → 1 ≤ s →
+      q ^ s ≤ n → n < q ^ (s + 1) → q ≠ distinguishedPrime n → soule n < q ^ s) ↔
+    (∀ m : ℕ, 2 ≤ m → IsPrimePow (m + 1) → ∀ q s : ℕ, q.Prime → 1 ≤ s →
+      q ^ s ≤ m → m < q ^ (s + 1) → q ≠ distinguishedPrime m → soule m < q ^ s) :=
+  largest_prime_power_gt_soule_iff_endpoints_proof
+
+end CentralBinomialGcd
