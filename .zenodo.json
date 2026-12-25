@@ -1,0 +1,32 @@
+{
+  "title": "Central Binomial Coprime-Band GCDs: Universal Lower Bound, Refutation of Chung's Odd-Row Conjecture, and Structural Reductions",
+  "upload_type": "software",
+  "description": "<p>Unconditional Lean 4.37.1 + Mathlib v4.37.1 formalization studying the greatest common divisor gcdCoprimeBand(n) of central binomial coefficients C(n, k) over indices b(n) < k < n - b(n) coprime to n, as formulated by C.-L. Chung (arXiv:2612.11603, December 2026) and encoded in Google DeepMind's FormalConjectures/Arxiv/2612.11603/CentralBinomialGcd.lean. Using the exact definitions of FormalConjectures, this development proves five unconditional theorems: (1) lower_not_prime_pow establishes that n * distinguishedPrime(n) divides gcdCoprimeBand(n) for every non-prime-power integer n >= 2; (2) gcdCoprimeBand_odd_false refutes Chung's Conjecture 5.2 (gcdCoprimeBand_odd); (3) explicit_odd_counterexample_4782975 certifies in the Lean kernel the odd non-prime-power counterexample n = 3^14 + 6 = 4782975 (soule(4782975) = 4, distinguishedPrime(4782975) = 4782971), where 9 divides every admissible coprime-band binomial coefficient while 9 does not divide n * p; (4) two_pow_add_two_soule_and_lower proves for Chung's Conjecture 5.3 family (all r > 0 divisible by 6) that neither 2^r + 1 nor 2^r + 2 is a prime power, hence soule(2^r + 2) = 2, and that 2^(r + 2) + 8 = 4 * (2^r + 2) divides gcdCoprimeBand(2^r + 2); and (5) largest_prime_power_gt_soule_iff_endpoints reduces Chung's Conjecture 5.1 across all n >= 2 iff-wise to integers m >= 2 immediately preceding prime powers (IsPrimePow(m + 1)).</p><p>Verified with zero <code>sorry</code> and zero <code>native_decide</code> across three independent Lean 4 kernels (<code>Lean v4.37.1</code>, <code>con-ron</code>, and <code>NanoDa</code>) via <code>lake comparator</code>, accompanying <em>Action Sufficiency, Resource Economy, and Distributed Intelligence</em> (<a href=\"https://doi.org/10.5281/zenodo.25601139\">doi:10.5281/zenodo.25601139</a>).</p>",
+  "creators": [
+    {
+      "name": "Voskresenskii, Aleksei",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0001-8385-9704"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "Lean 4",
+    "central binomial coefficients",
+    "number theory",
+    "disproof",
+    "Action Sufficiency Theory"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25601139",
+      "relation": "references",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://github.com/patators-commits/central-binomial-coprime-gcd-chung",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}
