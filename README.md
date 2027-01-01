@@ -14,11 +14,11 @@ Unconditional **Lean 4.37.1 + Mathlib v4.37.1** formalization studying the copri
 
 ## Advertised Theorems (`Challenge.lean` / `Solution.lean`)
 
-1. **`CentralBinomialGcd.lower_not_prime_pow`** — for every non-prime-power `n ≥ 2`, `n * distinguishedPrime n ∣ gcdCoprimeBand n`.
+1. **`CentralBinomialGcd.lower_not_prime_pow`** — for every non-prime-power `n ≥ 2`, `n * distinguishedPrime n ∣ gcdCoprimeBand n` (when the coprime band is empty, such as at `n = 6` where `{2, 3, 4}` has no elements coprime to `6`, `Finset.gcd` on `ℕ` is defined as `0`, so divisibility holds automatically in such rows).
 2. **`CentralBinomialGcd.gcdCoprimeBand_odd_false`** — exact logical negation refuting Chung's Conjecture 5.2 (`gcdCoprimeBand_odd`).
 3. **`CentralBinomialGcd.explicit_odd_counterexample_4782975`** — certifies `n = 3^14 + 6 = 4782975` (`soule = 4`, `distinguishedPrime = 4782971`), proving `9 ∣ gcdCoprimeBand 4782975` and `¬ 9 ∣ 4782975 * distinguishedPrime 4782975`.
 4. **`CentralBinomialGcd.two_pow_add_two_soule_and_lower`** — for all `r > 0` with `r % 6 = 0` (Conjecture 5.3), proves `soule (2^r + 2) = 2` and `2^(r + 2) + 8 ∣ gcdCoprimeBand (2^r + 2)`.
-5. **`CentralBinomialGcd.largest_prime_power_gt_soule_iff_endpoints`** — proves that Conjecture 5.1 (`largest_prime_power_gt_soule`) holds for all `n ≥ 2` if and only if it holds at right-endpoint integers `m ≥ 2` with `IsPrimePow (m + 1)`.
+5. **`CentralBinomialGcd.largest_prime_power_gt_soule_iff_endpoints`** — proves that Conjecture 5.1 (`soule _ < q ^ s`) holds for all rows `n ≥ 2` if and only if it holds at right-endpoint rows `m ≥ 2` with `IsPrimePow (m + 1)`, where on both sides of the equivalence `q` ranges over primes other than the distinguished prime of the row and `q ^ s` is the largest positive power of `q` at most that row.
 
 ---
 

@@ -18,7 +18,8 @@ coefficients with coprime lower and upper indices*, `arXiv:2612.11603`, December
 the exact definitions of `FormalConjectures/Arxiv/2612.11603/CentralBinomialGcd.lean`:
 
 1. `lower_not_prime_pow`: for every non-prime-power `n ≥ 2`, `n * distinguishedPrime n` divides
-   `gcdCoprimeBand n`.
+   `gcdCoprimeBand n` (where the `gcd` of an empty coprime band is defined as `0`, so divisibility
+   holds automatically in empty-band rows such as `n = 6`).
 2. `gcdCoprimeBand_odd_false`: refutes Chung's Conjecture 5.2 (`gcdCoprimeBand_odd`).
 3. `explicit_odd_counterexample_4782975`: certifies the counterexample `n = 3^14 + 6 = 4782975`,
    where `soule 4782975 = 4`, `distinguishedPrime 4782975 = 4782971`, and `9` divides
@@ -26,8 +27,10 @@ the exact definitions of `FormalConjectures/Arxiv/2612.11603/CentralBinomialGcd.
 4. `two_pow_add_two_soule_and_lower`: for all `r > 0` with `r % 6 = 0` (Chung's Conjecture 5.3
    family), proves `soule (2 ^ r + 2) = 2` and `2 ^ (r + 2) + 8 ∣ gcdCoprimeBand (2 ^ r + 2)`.
 5. `largest_prime_power_gt_soule_iff_endpoints`: reduces Chung's Conjecture 5.1
-   (`largest_prime_power_gt_soule`) across all `n ≥ 2` to right-endpoint integers `m ≥ 2`
-   immediately preceding prime powers (`IsPrimePow (m + 1)`).
+   (`largest_prime_power_gt_soule`) across all rows `n ≥ 2` to right-endpoint rows `m ≥ 2`
+   immediately preceding prime powers (`IsPrimePow (m + 1)`), where on both sides of the
+   equivalence `q` ranges over primes other than the distinguished prime of the row and `q ^ s`
+   is the largest positive power of `q` at most that row.
 -/
 
 namespace CentralBinomialGcd
@@ -44,12 +47,15 @@ noncomputable def distinguishedPrime (n : ℕ) : ℕ :=
 noncomputable def soule (n : ℕ) : ℕ :=
   n - largestPrimePower n
 
-/-- The gcd of the binomial coefficients `C(n, k)` with `b(n) < k < n - b(n)` and `gcd(n, k) = 1`. -/
+/-- The gcd of the binomial coefficients `C(n, k)` with `b(n) < k < n - b(n)` and `gcd(n, k) = 1`
+(equal to `0` by `Finset.gcd` convention when the coprime band is empty, as at `n = 6`). -/
 noncomputable def gcdCoprimeBand (n : ℕ) : ℕ :=
   ((Finset.Ioo (soule n) (n - soule n)).filter (Nat.Coprime n)).gcd (n.choose ·)
 
 /-- **Universal Non-Prime-Power Lower Divisibility**: for every integer `n ≥ 2` that is not a prime
-power, `n * distinguishedPrime n` divides `gcdCoprimeBand n`. -/
+power, `n * distinguishedPrime n` divides `gcdCoprimeBand n`. Because `Finset.gcd` of an empty
+coprime band on `ℕ` is defined as `0`, divisibility holds automatically (`n * p ∣ 0`) in rows
+whose coprime band is empty (such as `n = 6`, where `{2, 3, 4}` contains no element coprime to `6`). -/
 theorem lower_not_prime_pow :
     ∀ n : ℕ, 2 ≤ n → ¬ IsPrimePow n → n * distinguishedPrime n ∣ gcdCoprimeBand n := by
   sorry
@@ -82,8 +88,11 @@ theorem two_pow_add_two_soule_and_lower :
   sorry
 
 /-- **Prime-Power Right-Endpoint Equivalence for Chung's Conjecture 5.1**: the prime-power
-dominance inequality `soule n < q ^ s` holds for all `n ≥ 2` if and only if it holds at integers
-`m ≥ 2` such that `m + 1` is a prime power. -/
+dominance inequality `soule _ < q ^ s` holds for all rows `n ≥ 2` if and only if it holds at
+right-endpoint rows `m ≥ 2` such that `m + 1` is a prime power, where on both sides of the
+equivalence `q` ranges over primes other than the distinguished prime of that row
+(`q ≠ distinguishedPrime _`) and `q ^ s` (`1 ≤ s`, `q ^ s ≤ _ < q ^ (s + 1)`) is the largest
+positive power of `q` at most that row. -/
 theorem largest_prime_power_gt_soule_iff_endpoints :
     (∀ n : ℕ, 2 ≤ n → ∀ q s : ℕ, q.Prime → 1 ≤ s →
       q ^ s ≤ n → n < q ^ (s + 1) → q ≠ distinguishedPrime n → soule n < q ^ s) ↔

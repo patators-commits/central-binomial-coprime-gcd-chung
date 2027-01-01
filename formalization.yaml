@@ -11,7 +11,10 @@ project:
     FormalConjectures/Arxiv/2612.11603/CentralBinomialGcd.lean. Using the exact
     definitions of FormalConjectures, this development proves five unconditional
     theorems: (1) lower_not_prime_pow establishes that n * distinguishedPrime(n)
-    divides gcdCoprimeBand(n) for every non-prime-power integer n >= 2; (2)
+    divides gcdCoprimeBand(n) for every non-prime-power integer n >= 2 (where the
+    Finset.gcd of an empty coprime band on Nat, such as at n = 6 where {2, 3, 4} has
+    no elements coprime to 6, is defined as 0, so divisibility holds automatically in
+    such rows); (2)
     gcdCoprimeBand_odd_false refutes Chung's Conjecture 5.2 (gcdCoprimeBand_odd);
     (3) explicit_odd_counterexample_4782975 certifies in the Lean kernel the odd
     non-prime-power counterexample n = 3^14 + 6 = 4782975 (soule(4782975) = 4,
@@ -21,8 +24,10 @@ project:
     r > 0 divisible by 6) that neither 2^r + 1 nor 2^r + 2 is a prime power, hence
     soule(2^r + 2) = 2, and that 2^(r + 2) + 8 = 4 * (2^r + 2) divides
     gcdCoprimeBand(2^r + 2); and (5) largest_prime_power_gt_soule_iff_endpoints
-    reduces Chung's Conjecture 5.1 across all n >= 2 iff-wise to integers m >= 2
-    immediately preceding prime powers (IsPrimePow(m + 1)).
+    reduces Chung's Conjecture 5.1 across all rows n >= 2 iff-wise to right-endpoint
+    rows m >= 2 immediately preceding prime powers (IsPrimePow(m + 1)), where on both
+    sides of the equivalence q ranges over primes other than the distinguished prime
+    of that row and q^s is the largest positive power of q at most that row.
   authors:
     - "Aleksei Voskresenskii"
   license: "Apache-2.0"
@@ -44,7 +49,9 @@ sources:
     note: >-
       Mixed development addressing Chung's three central coprime-band problems:
       independently proves the universal lower divisibility n * p | gcd B_1(n) for all
-      non-prime-power n >= 2 via elementary absorption identities in Pascal's triangle,
+      non-prime-power n >= 2 via elementary absorption identities in Pascal's triangle
+      (with the Finset.gcd of an empty coprime band defined as 0, so divisibility holds
+      automatically in empty-band rows such as n = 6),
       refutes Conjecture 5.2 via an explicit kernel-checked counterexample at
       n = 4782975, establishes soule(2^r + 2) = 2 and the universal lower divisibility
       (2^(r+2) + 8) | gcd B_1(2^r + 2) for all 6 | r toward Conjecture 5.3, and proves
@@ -75,9 +82,11 @@ related_formalizations:
 
 status:
   scope: >-
-    Complete sorry-free formalization of all five advertised theorems in Challenge.lean
-    with zero sorry, zero native_decide, and only standard Lean axioms. Completely
-    resolves Conjecture 5.2 (gcdCoprimeBand_odd) in the negative; for Conjecture 5.3
+    Complete sorry-free proofs in Solution and CentralBinomialGcd.* of all five
+    selected theorems declared (with deliberate sorry placeholders) in Challenge.lean,
+    verified via lake comparator with zero sorry in Solution and its proof modules,
+    zero native_decide, and only standard Lean axioms. Completely resolves Conjecture
+    5.2 (gcdCoprimeBand_odd) in the negative; for Conjecture 5.3
     (gcdCoprimeBand_two_pow_add_two), proves soule(2^r + 2) = 2 and the lower
     divisibility (2^(r+2) + 8) | gcdCoprimeBand(2^r + 2) for all r > 0 with 6 | r
     (leaving open the matching upper divisibility across arbitrary 6 | r); and for
@@ -127,9 +136,11 @@ review:
   notes: >-
     Human author self-assessment by Aleksei Voskresenskii (no external human peer review
     prior to submission): verified character-for-character definitional compatibility
-    with FormalConjectures/Arxiv/2612.11603/CentralBinomialGcd.lean, audited all Lean
-    modules for absence of sorry, native_decide, or non-standard axioms, and verified
-    Challenge/Solution compatibility via lake comparator.
+    with FormalConjectures/Arxiv/2612.11603/CentralBinomialGcd.lean, audited Solution
+    and all CentralBinomialGcd.* proof modules for the absence of sorry, native_decide,
+    or non-standard axioms (Challenge.lean contains deliberate sorry placeholders on its
+    five selected declarations), and verified via lake comparator that Solution proves
+    every selected Challenge declaration.
 
 alignment:
   namespace: "CentralBinomialGcd"
@@ -138,7 +149,7 @@ alignment:
       lean: "CentralBinomialGcd.lower_not_prime_pow"
       module: "Solution"
       status: "proved"
-      note: "Proves n * distinguishedPrime n | gcdCoprimeBand n for every n >= 2 with ¬ IsPrimePow n."
+      note: "Proves n * distinguishedPrime n | gcdCoprimeBand n for every n >= 2 with ¬ IsPrimePow n (when the coprime band is empty, as at n = 6, Finset.gcd is defined as 0 and divisibility holds automatically)."
     - source: "Refutation of Chung (arXiv:2612.11603, Conjecture 5.2) / FormalConjectures gcdCoprimeBand_odd"
       lean: "CentralBinomialGcd.gcdCoprimeBand_odd_false"
       module: "Solution"
@@ -158,7 +169,7 @@ alignment:
       lean: "CentralBinomialGcd.largest_prime_power_gt_soule_iff_endpoints"
       module: "Solution"
       status: "proved"
-      note: "Proves that largest_prime_power_gt_soule holds for all n >= 2 iff it holds whenever IsPrimePow (m + 1)."
+      note: "Proves that soule < q^s holds for all rows n >= 2 iff it holds for rows m >= 2 with IsPrimePow (m + 1), where on both sides q ranges over primes other than the distinguished prime of the row and q^s is the largest positive power of q at most that row."
 
 acknowledgements: >-
   Chan-Liang Chung for posing the conjectures in arXiv:2612.11603, Matthew Eucaristo
